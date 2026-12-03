@@ -47,7 +47,7 @@ nav{display:flex;flex-wrap:wrap;gap:6px}
 .bottom tr.r1>td,.bottom tr.r1>th{height:34px}
 .b-right th{text-align:center!important;white-space:nowrap;background:#fafafa!important}
 .b-right .sum{text-align:right;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;padding-right:10px!important;white-space:nowrap}
-.b-right tr.total th,.b-right tr.total td{background:#fff2cc!important;font-size:17px}
+.b-right tr.total th{font-size:17px}.b-right tr.total td{background:#fff!important;font-size:17px}
 .bottom .consent{font-size:11.5px;line-height:1.6;vertical-align:top}
 .bottom .lbl,.bottom2 .lbl{font-weight:700}
 .bottom2{margin-top:-1px}
@@ -122,7 +122,7 @@ nav{display:flex;flex-wrap:wrap;gap:6px}
  html,body{height:277mm!important;max-height:277mm!important}
  #p0,.pane{height:277mm!important;max-height:277mm!important}
  .hpctl,.hpwn,.hpscr,.hpctl label:has(#hpDept),.hpctl label:has(#hpEmp),.hpctl label:has(#hpT7){display:none!important}
- #hpWrap.empty{display:none!important}
+ #hpWrap.empty,#hpWrap.no-print{display:none!important}
  .hpcap,#p0 .hps tr.cash th,#p0 .hps tr.cash td,#p0 .hpt th,#p0 .hps th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style></head><body>
@@ -186,6 +186,7 @@ nav{display:flex;flex-wrap:wrap;gap:6px}
     <label><input id="hpDept" type="checkbox" checked> 백화점 추가 2%</label>
     <label><input id="hpEmp" type="checkbox"> 임직원카드 10%</label>
     <label><input id="hpT7" type="checkbox"> 700만원 구간</label>
+    <label><input id="hpPrint" type="checkbox" checked> 인쇄 포함</label>
     <label>상품권 수수료율(%) <input id="hpFee" type="text" inputmode="decimal" maxlength="6" placeholder="예: 3.2"></label>
     <span class="grp"><button type="button" id="hpM1">포인트 전체 사용</button><button type="button" id="hpM2">남겨도 될 때</button></span>
     <span class="grp" id="hpPlans"></span>
@@ -347,7 +348,7 @@ window.addEventListener('beforeprint',()=>{
   const hw = document.getElementById('hpWrap');
   const measure = () => {
     let h = sh.offsetHeight - 48;
-    if(hw.classList.contains('empty')) h -= hw.offsetHeight;
+    if(hw.classList.contains('empty')||hw.classList.contains('no-print')) h -= hw.offsetHeight;
     else h -= document.querySelector('.hpctl').offsetHeight + document.getElementById('hpWn').offsetHeight;
     return Math.max(h, 1);
   };
@@ -482,13 +483,14 @@ let mode="all",plan=0,manual=false,store=null;
 for(const n of ["localStorage","sessionStorage"]){try{const t=window[n];t.setItem("__t","1");t.removeItem("__t");store=t;break}catch(e){}}
 const KEY="fpHpointCalc_v2";
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
-const save=()=>{try{store&&store.setItem(KEY,JSON.stringify({rate:$("hpRate").value,dept:$("hpDept").checked,emp:$("hpEmp").checked,t7:$("hpT7").checked,mode,plan,fee:$("hpFee").value,day:today(),manual,tot:manual?$("hpTot").value:""}))}catch(e){}};
-const load=()=>{try{const s=JSON.parse(store.getItem(KEY)||"null");if(!s)return;if(s.rate)$("hpRate").value=s.rate;$("hpDept").checked=!!s.dept;$("hpEmp").checked=!!s.emp;$("hpT7").checked=!!s.t7;mode=s.mode==="keep"?"keep":"all";plan=+s.plan||0;if(s.day===today()){$("hpFee").value=s.fee||"";if(s.manual&&s.tot){manual=true;$("hpTot").value=s.tot}}}catch(e){}};
+const save=()=>{try{store&&store.setItem(KEY,JSON.stringify({rate:$("hpRate").value,dept:$("hpDept").checked,emp:$("hpEmp").checked,t7:$("hpT7").checked,print:$("hpPrint").checked,mode,plan,fee:$("hpFee").value,day:today(),manual,tot:manual?$("hpTot").value:""}))}catch(e){}};
+const load=()=>{try{const s=JSON.parse(store.getItem(KEY)||"null");if(!s)return;if(s.rate)$("hpRate").value=s.rate;$("hpDept").checked=!!s.dept;$("hpEmp").checked=!!s.emp;$("hpT7").checked=!!s.t7;if(typeof s.print==="boolean")$("hpPrint").checked=s.print;mode=s.mode==="keep"?"keep":"all";plan=+s.plan||0;if(s.day===today()){$("hpFee").value=s.fee||"";if(s.manual&&s.tot){manual=true;$("hpTot").value=s.tot}}}catch(e){}};
 const setTot=()=>{const v=num($("sTotal").textContent);$("hpTot").value=v?v.toLocaleString("ko-KR"):""};
 
 function render(){
   const OT=num($("sTotal").textContent),T=num($("hpTot").value);
   const wrap=$("hpWrap"),out=$("hpOut"),wn=$("hpWn"),pl=$("hpPlans");
+  wrap.classList.toggle("no-print",!$("hpPrint").checked);
   $("hpSrc").textContent=manual?"직접 입력 중 (주문서 합계 "+won(OT)+")":"주문서 합계와 자동 연동";
   $("hpM1").classList.toggle("on",mode==="all");$("hpM2").classList.toggle("on",mode==="keep");
   const fail=msg=>{wrap.classList.add("empty");out.innerHTML="";pl.innerHTML="";wn.textContent=msg};
@@ -539,7 +541,7 @@ ${fOk?`<tr><th>수수료 (${+f.toFixed(2)}%)</th><td>-${won(r.C-cash)}</td></tr>
 $("hpTot").addEventListener("input",()=>{const v=num($("hpTot").value);$("hpTot").value=v?v.toLocaleString("ko-KR"):"";manual=true;save();render()});
 $("hpPull").addEventListener("click",()=>{manual=false;setTot();save();render()});
 $("hpFee").addEventListener("input",()=>{save();render()});
-["hpRate","hpDept","hpEmp","hpT7"].forEach(id=>$(id).addEventListener("change",()=>{save();render()}));
+["hpRate","hpDept","hpEmp","hpT7","hpPrint"].forEach(id=>$(id).addEventListener("change",()=>{save();render()}));
 [["hpM1","all"],["hpM2","keep"]].forEach(([id,v])=>$(id).addEventListener("click",()=>{mode=v;plan=0;save();render()}));
 $("hpPlans").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;plan=+b.dataset.i;save();render()});
 new MutationObserver(()=>{if(!manual)setTot();render()}).observe($("sTotal"),{childList:true,characterData:true,subtree:true});
