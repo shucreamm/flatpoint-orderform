@@ -163,6 +163,21 @@ nav{display:flex;flex-wrap:wrap;gap:6px}
 /* 글자가 커진 만큼 출력용 열 너비 재배분 (합계 1170px 유지) */
 #p0 .sheet .items .c-cat{width:150px}#p0 .sheet .items .c-name{width:215px}#p0 .sheet .items .c-opt{width:170px}#p0 .sheet .items .c-opt2{width:120px}#p0 .sheet .items .c-qty{width:52px}#p0 .sheet .items .c-price{width:96px}#p0 .sheet .items .c-amt{width:100px}#p0 .sheet .items .c-dc{width:62px}#p0 .sheet .items .c-net{width:102px}#p0 .sheet .items .c-ship{width:103px}
 }
+/* ===== 2026-12-06: 기입 글자 전부 검정 / 인쇄 빈칸은 흰 칸 ===== */
+#p0 input,#p0 select,#p0 textarea,#p0 option{color:#000!important;-webkit-text-fill-color:#000!important}
+/* 선택 전 안내문(구분·품명·옵션 등)만 화면에서 회색으로 구분 */
+#p0 select[data-empty],#p0 select:disabled{color:#9a9a9a!important;-webkit-text-fill-color:#9a9a9a!important}
+#p0 input::placeholder,#p0 textarea::placeholder{color:#9a9a9a!important;-webkit-text-fill-color:#9a9a9a!important}
+@media print{
+ /* 비어 있는 기입 칸은 글자·배경 없이 순수 흰 칸으로 */
+ #p0 select[data-empty],#p0 input[data-empty],#p0 textarea[data-empty]{visibility:hidden!important}
+ #p0 select:disabled{background:#fff!important;border:none!important}
+ #p0 .items td.ro,#p0 .items tr.warn td:not(.gap):not(.note){background:#fff!important}
+ #p0 input::placeholder,#p0 textarea::placeholder{color:transparent!important;-webkit-text-fill-color:transparent!important}
+ #p0 input,#p0 select,#p0 textarea,#p0 option{color:#000!important;-webkit-text-fill-color:#000!important}
+ /* 성함·전화·주소 등 기본 정보 기입 칸은 왼쪽 정렬로 인쇄 */
+ #p0 .info td input:not([type=date]):not([type=checkbox]):not([type=radio]),#p0 .info td textarea{text-align:left!important;text-align-last:left!important}
+}
 </style></head><body>
 <header><h1>통합주문서_픽ST단종_261118_쿠폰추가</h1><nav><button class="tab on" data-i="0">통합주문서메인</button><button class="tab" data-i="1">컬러명(소파,소가구,아동가구)</button><button class="tab" data-i="2">컬러명(테이블,체어,벤치)</button><button class="tab" data-i="3">카테고리_택배</button><button class="tab" data-i="4">카테고리_직배</button><button class="tab" data-i="5">마스터DB</button></nav></header>
 <section class="pane on" id="p0">
@@ -404,6 +419,7 @@ window.addEventListener('beforeprint',()=>{
     }
   }
   sh.style.transform = 'scale(' + Math.min(SCALE, LIMIT/measure()).toFixed(4) + ')';
+  markEmpty();
   document.querySelectorAll('#p0 select').forEach(x=>x.classList.toggle('blank',!x.value||x.value==='0'));
   document.querySelectorAll('#p0 input[type=date]').forEach(x=>x.classList.toggle('blank',!x.value));
   document.querySelectorAll('#p0 [placeholder]').forEach(x=>{ x.dataset.ph=x.getAttribute('placeholder'); x.removeAttribute('placeholder'); });
@@ -422,6 +438,7 @@ document.getElementById('btnReset').onclick = ()=>{
   document.getElementById('cMemo').value='';
   document.getElementById('cCoupon').value='0';
   totals();
+  markEmpty();
   clearDraft();
 };
 
@@ -468,6 +485,17 @@ restoreDraft();
 const p0 = document.getElementById('p0');
 p0.addEventListener('input', saveSoon);
 p0.addEventListener('change', saveSoon);
+/* 인쇄에서 빈 칸을 흰 칸으로 만들기 위한 표시(값이 없으면 data-empty) */
+function markEmpty(){
+  document.querySelectorAll('#p0 select').forEach(s=>s.toggleAttribute('data-empty', !s.value || s.value==='0'));
+  document.querySelectorAll('#p0 input, #p0 textarea').forEach(x=>{
+    if(x.type==='checkbox'||x.type==='radio') return;
+    x.toggleAttribute('data-empty', !String(x.value||'').trim());
+  });
+}
+markEmpty();
+p0.addEventListener('input', markEmpty);
+p0.addEventListener('change', markEmpty);
 window.addEventListener('pagehide', saveDraft);
 window.addEventListener('beforeunload', saveDraft);
 document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') saveDraft(); });
