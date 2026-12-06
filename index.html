@@ -417,7 +417,7 @@ window.addEventListener('afterprint',()=>{
     const hdrH = hdr ? hdr.getBoundingClientRect().height : 0;
     const tbarH = tbar ? tbar.getBoundingClientRect().height : 0;
     const availW = (window.innerWidth || pane.clientWidth) - 22;
-    const availH = window.innerHeight - hdrH - tbarH - 34;
+    const availH = window.innerHeight - hdrH - (tbarH || 0) - 90;
     sh.style.zoom = prev;
     let f = Math.min(1, availW / Math.max(w,1), availH / Math.max(h,1));
     setZ(f);
