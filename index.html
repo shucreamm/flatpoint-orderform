@@ -172,6 +172,10 @@ nav{display:flex;flex-wrap:wrap;gap:6px}
 /* ===== 2026-12-06: 주소 없는 PDF 저장(캡처)용 — 인쇄와 같은 모양으로 화면 시트를 만든다 ===== */
 #p0 .sheet.pdfcap{width:1170px!important;padding:0!important;background:#fff}
 #p0 .sheet.pdfcap .hpctl,#p0 .sheet.pdfcap .hpwn{display:none!important}
+/* 인쇄와 같이 빈 줄·자동계산 칸의 화면 배경(경고색)을 흰색으로 */
+#p0 .sheet.pdfcap .items tr.warn td:not(.gap):not(.note){background:#fff!important}
+#p0 .sheet.pdfcap .items td.ro{background:#fff!important}
+#p0 .sheet.pdfcap select{background:none!important;border:none!important}
 /* ===== 2026-12-06: 기입 글자 전부 검정 / 인쇄 빈칸은 흰 칸 ===== */
 #p0 input,#p0 select,#p0 textarea,#p0 option{color:#000!important;-webkit-text-fill-color:#000!important}
 /* 선택 전 안내문(구분·품명·옵션 등)만 화면에서 회색으로 구분 */
@@ -721,17 +725,19 @@ load();if(!manual)setTot();render();
       await new Promise(r=>setTimeout(r,80));
       const W=1170, H=Math.ceil(sh.getBoundingClientRect().height);
       const scale=Math.max(2, Math.min(3, Math.sqrt(12500000/(W*H))));
+      /* width/height를 지정하지 않고 캡처본의 실제 크기를 그대로 쓴다(아래 서명칸이 잘리지 않도록) */
       const canvas=await html2canvas(sh,{
         backgroundColor:'#ffffff', scale:scale,
-        width:W, height:H, windowWidth:1280, windowHeight:Math.max(1200,H+240),
+        windowWidth:1280, windowHeight:Math.max(1400,H+400),
         scrollX:0, scrollY:0, useCORS:true, logging:false,
         onclone:(doc)=>swapFields(doc)
       });
       const {jsPDF}=window.jspdf;
       const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});
       const maxW=190, maxH=265;
-      let iw=maxW, ih=iw*H/W;
-      if(ih>maxH){ ih=maxH; iw=ih*W/H; }
+      const cw=canvas.width||W, ch=canvas.height||H;
+      let iw=maxW, ih=iw*ch/cw;
+      if(ih>maxH){ ih=maxH; iw=ih*cw/ch; }
       pdf.addImage(canvas.toDataURL('image/jpeg',0.92),'JPEG',(210-iw)/2,8,iw,ih,undefined,'FAST');
       const d=new Date(), p2=n=>String(n).padStart(2,'0');
       pdf.save('통합주문서_'+d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'.pdf');
