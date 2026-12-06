@@ -12,7 +12,8 @@ nav{display:flex;flex-wrap:wrap;gap:6px}
 .pane td{padding:2px 4px;overflow:hidden;vertical-align:middle;border:1px solid #eee}
 .sheetimg{display:block;margin-bottom:8px}
 /* order form — every block shares one 1170px column grid */
-.toolbar{display:flex;gap:8px;margin-bottom:10px}
+.toolbar{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.pdfhint{font-size:12px;color:#666;margin:-2px 0 10px;line-height:1.5}
 .toolbar button{font:inherit;padding:6px 12px;border:1px solid #bbb;background:#fff;border-radius:4px;cursor:pointer}
 .sheet{background:#fff;padding:24px 28px;width:max-content;box-sizing:border-box}
 .top{display:flex;justify-content:space-between;align-items:flex-start;width:1170px}
@@ -82,13 +83,15 @@ nav{display:flex;flex-wrap:wrap;gap:6px}
 .sheet.capturing input.blank,.sheet.capturing input.blank::-webkit-datetime-edit{color:transparent!important}
 @media print{
  #nl-badge-frame,iframe[id*="nl-badge"],iframe[src*="netlify"],[id*="netlify-badge"]{display:none!important}
- header,.toolbar{display:none}
+ header,.toolbar,.pdfhint{display:none}
  body{background:#fff}
  .pane{display:none!important;padding:0}
  #p0{display:block!important}
- html,body{width:190mm!important;height:220mm!important;max-height:220mm!important;overflow:hidden!important;margin:0!important;padding:0!important}#p0,.pane{width:190mm!important;height:220mm!important;max-height:220mm!important;overflow:hidden!important;padding:0!important;margin:0!important}.sheet{position:fixed;top:0;left:var(--sheetLeft,54px);padding:0!important;margin:0!important;transform:scale(var(--ps,.52));transform-origin:top left;width:1170px;break-inside:avoid;page-break-inside:avoid;break-after:avoid;page-break-after:avoid}
+ html,body{width:190mm!important;height:220mm!important;max-height:220mm!important;overflow:hidden!important;margin:0!important;padding:0!important}#p0,.pane{width:190mm!important;height:220mm!important;max-height:220mm!important;overflow:hidden!important;padding:0!important;margin:0!important}.sheet{position:fixed;top:8mm;left:calc(8mm + var(--sheetLeft,54px));padding:0!important;margin:0!important;transform:scale(var(--ps,.52));transform-origin:top left;width:1170px;break-inside:avoid;page-break-inside:avoid;break-after:avoid;page-break-after:avoid}
  #p0,#p0 .sheet,#p0 .sheet>*:last-child{break-inside:avoid!important;page-break-inside:avoid!important;break-after:avoid!important;page-break-after:avoid!important}
- @page{size:A4 portrait;margin:8mm}
+ /* 2026-12-06: 여백을 @page에서 0으로 없애 인쇄 시 브라우저가 넣는 머리글/바닥글(하단 URL)이 찍히지 않게 하고,
+    같은 여백은 .sheet 위치(top/left 8mm)로 옮겨 화면·인쇄 배치를 그대로 유지한다. */
+ @page{size:A4 portrait;margin:0}
  #p0 select{background:none;border:none;-webkit-appearance:none;appearance:none}
  #p0 textarea{resize:none}
  .items{width:1170px}
@@ -166,6 +169,9 @@ nav{display:flex;flex-wrap:wrap;gap:6px}
 /* 글자가 커진 만큼 출력용 열 너비 재배분 (합계 1170px 유지) */
 #p0 .sheet .items .c-cat{width:150px}#p0 .sheet .items .c-name{width:215px}#p0 .sheet .items .c-opt{width:170px}#p0 .sheet .items .c-opt2{width:120px}#p0 .sheet .items .c-qty{width:52px}#p0 .sheet .items .c-price{width:96px}#p0 .sheet .items .c-amt{width:100px}#p0 .sheet .items .c-dc{width:62px}#p0 .sheet .items .c-net{width:102px}#p0 .sheet .items .c-ship{width:103px}
 }
+/* ===== 2026-12-06: 주소 없는 PDF 저장(캡처)용 — 인쇄와 같은 모양으로 화면 시트를 만든다 ===== */
+#p0 .sheet.pdfcap{width:1170px!important;padding:0!important;background:#fff}
+#p0 .sheet.pdfcap .hpctl,#p0 .sheet.pdfcap .hpwn{display:none!important}
 /* ===== 2026-12-06: 기입 글자 전부 검정 / 인쇄 빈칸은 흰 칸 ===== */
 #p0 input,#p0 select,#p0 textarea,#p0 option{color:#000!important;-webkit-text-fill-color:#000!important}
 /* 선택 전 안내문(구분·품명·옵션 등)만 화면에서 회색으로 구분 */
@@ -184,7 +190,8 @@ nav{display:flex;flex-wrap:wrap;gap:6px}
 </style></head><body>
 <header><h1>통합주문서_픽ST단종_261118_쿠폰추가</h1><nav><button class="tab on" data-i="0">통합주문서메인</button><button class="tab" data-i="1">컬러명(소파,소가구,아동가구)</button><button class="tab" data-i="2">컬러명(테이블,체어,벤치)</button><button class="tab" data-i="3">카테고리_택배</button><button class="tab" data-i="4">카테고리_직배</button><button class="tab" data-i="5">마스터DB</button></nav></header>
 <section class="pane on" id="p0">
-<div class="toolbar"><button type="button" id="btnPrint">인쇄 / PDF 저장</button><button type="button" id="btnReset">전체 초기화</button></div>
+<div class="toolbar"><button type="button" id="btnPrint">인쇄 / PDF 저장</button><button type="button" id="btnPdf">PDF 저장 (주소 없이)</button><button type="button" id="btnReset">전체 초기화</button></div>
+<div class="pdfhint">※ 아이패드 인쇄 미리보기 하단에 주소(URL)가 같이 보이면 <b>PDF 저장 (주소 없이)</b>로 저장한 PDF 파일을 인쇄하세요. 인쇄물에 주소가 찍히지 않습니다.</div>
 <div class="sheet">
   <div class="top">
     <img src="data:image/png;base64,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" alt="flat point" class="logo">
@@ -650,5 +657,94 @@ new MutationObserver(()=>{if(!manual)setTot();render()}).observe($("sTotal"),{ch
 window.addEventListener("pagehide",save);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")save()});
 load();if(!manual)setTot();render();
+})();
+</script>
+<script defer src="lib/html2canvas.min.js"></script>
+<script defer src="lib/jspdf.umd.min.js"></script>
+<script>
+/* 2026-12-06: 주소(URL) 없는 PDF 저장.
+   브라우저 인쇄(공유 → 인쇄)는 아이패드 Safari에서 하단에 페이지 주소를 함께 찍는다.
+   이 버튼은 화면의 주문서를 그대로 PDF로 만들어 저장하므로, 그 PDF를 인쇄하면 주소가 찍히지 않는다. */
+(function(){
+  function libsReady(){ return !!(window.html2canvas && window.jspdf && window.jspdf.jsPDF); }
+  const btn=document.getElementById('btnPdf');
+  if(!btn) return;
+  let busy=false;
+
+  /* 캡처본에서는 입력칸을 값이 찍힌 글자 상자로 바꿔, select·date 등이 빈칸으로 나오지 않게 한다 */
+  function swapFields(doc){
+    const w=doc.defaultView;
+    doc.querySelectorAll('#p0 .sheet input,#p0 .sheet select,#p0 .sheet textarea').forEach(el=>{
+      const cs=w.getComputedStyle(el), r=el.getBoundingClientRect();
+      if(el.type==='checkbox'||el.type==='radio'){
+        const cw=Math.max(11, Math.round(r.width)||13);
+        const b=doc.createElement('span');
+        b.className='pdfbox';
+        b.textContent=el.checked?'\u2713':'';
+        b.setAttribute('style','display:inline-block;box-sizing:border-box;width:'+cw+'px;height:'+cw+'px;border:1px solid #000;background:#fff;color:#000;font-size:'+(cw-2)+'px;line-height:'+(cw-2)+'px;text-align:center;vertical-align:-2px;');
+        el.replaceWith(b); return;
+      }
+      let val='';
+      if(el.tagName==='SELECT'){
+        const o=el.options[el.selectedIndex];
+        val=(el.value && el.value!=='0' && o) ? o.textContent.trim() : '';
+      } else {
+        val=el.value||'';
+      }
+      const inInfo=!!el.closest('.info');
+      const d=doc.createElement('div');
+      d.className='pdfbox';
+      d.textContent=val;
+      d.setAttribute('style','box-sizing:border-box;width:'+Math.max(0,r.width)+'px;height:'+Math.max(0,r.height)+'px;'+
+        'padding:'+cs.paddingTop+' '+cs.paddingRight+' '+cs.paddingBottom+' '+cs.paddingLeft+';'+
+        'font-family:'+cs.fontFamily+';font-size:'+cs.fontSize+';font-weight:'+cs.fontWeight+';'+
+        'color:#000;-webkit-text-fill-color:#000;'+
+        (inInfo?'justify-content:flex-start;text-align:left;':'justify-content:center;text-align:center;'));
+      el.replaceWith(d);
+    });
+  }
+
+  async function saveCleanPdf(){
+    if(busy) return;
+    if(!libsReady()){ alert('PDF 도구를 아직 불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요.'); return; }
+    const sh=document.querySelector('#p0 .sheet');
+    if(!sh) return;
+    busy=true;
+    const label=btn.textContent;
+    btn.textContent='PDF 만드는 중…'; btn.disabled=true;
+    const hp=document.getElementById('hpWrap'), blank=document.getElementById('hpBlank');
+    const blankOn=!!(hp && hp.classList.contains('empty') && blank);
+    try{
+      if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      sh.classList.add('capturing','pdfcap');
+      if(blankOn) blank.style.display='block';
+      await new Promise(r=>setTimeout(r,80));
+      const W=1170, H=Math.ceil(sh.getBoundingClientRect().height);
+      const scale=Math.max(2, Math.min(3, Math.sqrt(12500000/(W*H))));
+      const canvas=await html2canvas(sh,{
+        backgroundColor:'#ffffff', scale:scale,
+        width:W, height:H, windowWidth:1280, windowHeight:Math.max(1200,H+240),
+        scrollX:0, scrollY:0, useCORS:true, logging:false,
+        onclone:(doc)=>swapFields(doc)
+      });
+      const {jsPDF}=window.jspdf;
+      const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});
+      const maxW=190, maxH=265;
+      let iw=maxW, ih=iw*H/W;
+      if(ih>maxH){ ih=maxH; iw=ih*W/H; }
+      pdf.addImage(canvas.toDataURL('image/jpeg',0.92),'JPEG',(210-iw)/2,8,iw,ih,undefined,'FAST');
+      const d=new Date(), p2=n=>String(n).padStart(2,'0');
+      pdf.save('통합주문서_'+d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'.pdf');
+    }catch(e){
+      console.error(e);
+      alert('PDF 저장에 실패했습니다. [인쇄 / PDF 저장] 버튼으로 다시 시도해 주세요.');
+    }finally{
+      sh.classList.remove('capturing','pdfcap');
+      if(blankOn) blank.style.display='';
+      btn.textContent=label; btn.disabled=false; busy=false;
+    }
+  }
+  window.saveCleanPdf=saveCleanPdf;
+  window.addEventListener('load',()=>{ btn.addEventListener('click',saveCleanPdf); });
 })();
 </script></body></html>
