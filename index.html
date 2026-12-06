@@ -450,6 +450,8 @@ function primePrintScale(){
   sh.style.setProperty('--sheetLeft', Math.max(0,(718.1-1170*ps)/2).toFixed(1)+'px');
 }
 primePrintScale();
+window.addEventListener('load', primePrintScale);
+setTimeout(primePrintScale, 400);
 window.addEventListener('resize', primePrintScale);
 document.addEventListener('input', e=>{ if(e.target.closest && e.target.closest('#hpWrap')) setTimeout(primePrintScale,0); }, true);
 document.addEventListener('click', e=>{ if(e.target.closest && e.target.closest('#hpWrap')) setTimeout(primePrintScale,0); }, true);
