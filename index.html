@@ -436,6 +436,23 @@ window.addEventListener('afterprint',()=>{
   document.querySelectorAll('#p0 .blank').forEach(x=>x.classList.remove('blank'));
   document.querySelectorAll('#p0 [data-ph]').forEach(x=>{ x.setAttribute('placeholder',x.dataset.ph); delete x.dataset.ph; });
 });
+// 인쇄 배율 미리 계산: beforeprint가 오지 않는 환경(iPad Safari 공유 → 인쇄 등)에서도 1페이지 배율이 적용되도록
+function primePrintScale(){
+  const sh=document.querySelector('#p0 .sheet'), hw=document.getElementById('hpWrap');
+  if(!sh||!hw) return;
+  sh.classList.add('capturing');
+  let h=sh.offsetHeight-48;
+  if(hw.classList.contains('empty')) h-=hw.offsetHeight;
+  else { const c=document.querySelector('.hpctl'), w=document.getElementById('hpWn'); h-=(c?c.offsetHeight:0)+(w?w.offsetHeight:0); }
+  sh.classList.remove('capturing');
+  const ps=Math.min(0.61, 831.5/Math.max(h,1));
+  sh.style.setProperty('--ps', ps.toFixed(4));
+  sh.style.setProperty('--sheetLeft', Math.max(0,(718.1-1170*ps)/2).toFixed(1)+'px');
+}
+primePrintScale();
+window.addEventListener('resize', primePrintScale);
+document.addEventListener('input', e=>{ if(e.target.closest && e.target.closest('#hpWrap')) setTimeout(primePrintScale,0); }, true);
+document.addEventListener('click', e=>{ if(e.target.closest && e.target.closest('#hpWrap')) setTimeout(primePrintScale,0); }, true);
 document.getElementById('btnPrint').onclick = ()=>window.print();
 document.getElementById('btnReset').onclick = ()=>{
   document.querySelectorAll('.items tbody tr').forEach(tr=>tr._reset());
