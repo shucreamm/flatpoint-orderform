@@ -412,13 +412,15 @@ window.addEventListener('afterprint',()=>{
     sh.style.zoom = 1;
     const w = sh.scrollWidth || sh.offsetWidth;
     const h = sh.scrollHeight || sh.offsetHeight;
-    const availW = (pane.clientWidth || window.innerWidth) - 20;
-    const availH = (pane.clientHeight || window.innerHeight) - 20;
+    const hdr = document.querySelector("header");
+    const hdrH = hdr ? hdr.getBoundingClientRect().height : 0;
+    const availW = (window.innerWidth || pane.clientWidth) - 20;
+    const availH = (window.innerHeight - hdrH) - 26;
     sh.style.zoom = prev;
     let f = Math.min(1, availW / Math.max(w,1), availH / Math.max(h,1));
     setZ(f);
   }
-  try{ const saved = parseFloat(localStorage.getItem("fp_zoom")); if(saved && saved >= MINZ && saved <= MAXZ) z = saved; }catch(e){}
+  try{ const saved = parseFloat(localStorage.getItem("fp_zoom")); if(saved && saved >= MINZ && saved <= 1) z = saved; }catch(e){}
   apply();
   document.getElementById("zoomOut").addEventListener("click", ()=>setZ(z - STEP));
   document.getElementById("zoomIn").addEventListener("click", ()=>setZ(z + STEP));
