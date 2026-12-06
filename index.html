@@ -459,8 +459,9 @@ function primePrintScale(){
   sh.style.setProperty('--ps', ps.toFixed(4));
   sh.style.setProperty('--sheetLeft', Math.max(0,(718.1-1170*ps)/2).toFixed(1)+'px');
 }
-let _psTimer=null;
-function schedulePrintScale(){ clearTimeout(_psTimer); _psTimer=setTimeout(primePrintScale, 60); }
+function schedulePrintScale(){ clearTimeout(schedulePrintScale._t); schedulePrintScale._t = setTimeout(primePrintScale, 60); }
+window.primePrintScale = primePrintScale;
+window.schedulePrintScale = schedulePrintScale;
 primePrintScale();
 window.addEventListener('load', primePrintScale);
 setTimeout(primePrintScale, 400);
