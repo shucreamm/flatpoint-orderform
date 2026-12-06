@@ -400,7 +400,7 @@ document.getElementById('cDate').value = today.toISOString().slice(0,10);
 document.querySelectorAll('input.excl').forEach(cb=>cb.addEventListener('change',()=>{ if(cb.checked) document.querySelectorAll('input.excl[data-group="'+cb.dataset.group+'"]').forEach(o=>{ if(o!==cb) o.checked=false; }); }));
 let _ph=[], _fit=[];
 /* 인쇄 한 장 상한: A4 세로 220mm(96dpi = 831.5px) — 아이패드 Safari 기본 여백에서도 1페이지 */
-const PRINT_LIMIT = 831.5, PRINT_SCALE = 0.61;
+const PRINT_LIMIT = 831.5, PRINT_SCALE = 0.61, PRINT_CAL = 0.883; // PRINT_CAL: 화면 실측 높이 → 실제 인쇄 높이 보정(실측값)
 /* 실제 인쇄에 찍히는 .sheet 내용 높이(px). 화면 전용 영역(.hpctl·.hpwn)은 빼고,
    계산 결과가 없는 빈 양식이면 H.point 표 머리글 높이를 더한다(H.point 표는 항상 함께 인쇄). */
 function printContentHeight(){
@@ -423,7 +423,7 @@ window.addEventListener('beforeprint',()=>{
   const measure = printContentHeight;
   // 내용이 A4보다 짧으면 남는 높이만큼 행 높이를 늘려 한 페이지를 채움
   _fit.forEach(c=>c.style.removeProperty('height')); _fit = []; sh.style.transform = '';
-  const target = PRINT_LIMIT / PRINT_SCALE;
+  const target = (PRINT_LIMIT - 8) / (PRINT_SCALE * PRINT_CAL);
   if(measure() < target - 6){
     const rows = [...document.querySelectorAll('#p0 .info tr, #p0 .items tbody tr, #p0 .bottom tr.r1, #hpOut tr')];
     const base = rows.map(tr=>tr.getBoundingClientRect().height);
@@ -435,7 +435,7 @@ window.addEventListener('beforeprint',()=>{
       rows.forEach((tr,i)=>[...tr.children].forEach(c=>{ c.style.height = (base[i]+ex)+'px'; if(_fit.indexOf(c)<0) _fit.push(c); }));
     }
   }
-  const ps = Math.min(PRINT_SCALE, (PRINT_LIMIT - 4)/measure());
+  const ps = Math.min(PRINT_SCALE, (PRINT_LIMIT - 8)/(measure()*PRINT_CAL));
   sh.style.setProperty('--ps', ps.toFixed(4));
   sh.style.setProperty('--sheetLeft', Math.max(0, (718.1 - 1170*ps)/2).toFixed(1) + 'px');
   markEmpty();
@@ -455,7 +455,7 @@ window.addEventListener('afterprint',()=>{
 function primePrintScale(){
   const sh=document.querySelector('#p0 .sheet');
   if(!sh) return;
-  const ps=Math.min(PRINT_SCALE, (PRINT_LIMIT-4)/printContentHeight());
+  const ps=Math.min(PRINT_SCALE, (PRINT_LIMIT-8)/(printContentHeight()*PRINT_CAL));
   sh.style.setProperty('--ps', ps.toFixed(4));
   sh.style.setProperty('--sheetLeft', Math.max(0,(718.1-1170*ps)/2).toFixed(1)+'px');
 }
