@@ -31,6 +31,8 @@ nav{display:flex;flex-wrap:wrap;gap:6px}
 #p0 textarea{resize:vertical}
 #p0 input:focus,#p0 textarea:focus,#p0 select:focus{outline:2px solid #4a7dff55}
 .band{background:#d9d9d9;text-align:center;font-weight:700;padding:8px;border:1px solid #999;margin-top:-1px;width:1170px;box-sizing:border-box}
+/* 2026-12-06: 직접 배송 · 택배 배송 구분 띠를 진회색 배색(흰 글자)으로 */
+.band.band-deliv{background:#555!important;color:#fff!important;border-color:#444;letter-spacing:.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .items{width:1530px;margin-top:-1px}
 .items thead th{text-align:center!important;height:34px}
 .items td{height:34px}
@@ -123,7 +125,8 @@ nav{display:flex;flex-wrap:wrap;gap:6px}
  #p0,.pane{height:277mm!important;max-height:277mm!important}
  .hpctl,.hpwn,.hpscr,.hpctl label:has(#hpDept),.hpctl label:has(#hpEmp),.hpctl label:has(#hpT7){display:none!important}
  #hpWrap.empty{display:none!important}
- .hpcap,#p0 .hps tr.cash th,#p0 .hps tr.cash td,#p0 .hpt th,#p0 .hps th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .hpcap,#p0 .hps tr.cash th,#p0 .hps tr.cash td,#p0 .hpt th,#p0 .hps th,.band.band-deliv{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .band.band-deliv{background:#555!important;color:#fff!important;border-color:#444!important}
 }
 /* ===== 출력용: 기입 칸 가운데 정렬 + 글자 2pt 확대 ===== */
 #p0 .sheet.capturing{font-size:calc(13px + 2pt)}
@@ -179,14 +182,14 @@ nav{display:flex;flex-wrap:wrap;gap:6px}
     <tr><th>프로모션</th><td><input id="cPromo"></td><th>프로모션<br>종료일</th><td><input type="date" id="cPromoEnd"></td></tr>
   </table>
 
-  <div class="band">직접 배송</div>
+  <div class="band band-deliv">직접 배송</div>
   <table class="items" id="tDirect">
     <colgroup><col class="c-cat"><col class="c-name"><col class="c-opt"><col class="c-opt2"><col class="c-qty"><col class="c-price"><col class="c-amt"><col class="c-dc"><col class="c-net"><col class="c-ship"><col class="c-gap"><col class="c-note"></colgroup>
     <thead><tr><th>구 분</th><th>품 명</th><th>옵 션 1</th><th>옵 션 2</th><th>수 량</th><th>정 가</th><th>금 액</th><th>할 인</th><th>금 액</th><th>배 송 비</th><th class="gap"></th><th class="note-h">참고 사항</th></tr></thead>
     <tbody></tbody>
   </table>
 
-  <div class="band">택배 배송</div>
+  <div class="band band-deliv">택배 배송</div>
   <table class="items" id="tParcel">
     <colgroup><col class="c-cat"><col class="c-name"><col class="c-opt"><col class="c-opt2"><col class="c-qty"><col class="c-price"><col class="c-amt"><col class="c-dc"><col class="c-net"><col class="c-ship"><col class="c-gap"><col class="c-note"></colgroup>
     <thead><tr><th>구 분</th><th>품 명</th><th colspan="2">옵 션</th><th>수 량</th><th>정 가</th><th>정 가 합 계</th><th>할 인</th><th>금 액</th><th>배 송 비</th><th class="gap"></th><th class="note-h">참고 사항</th></tr></thead>
