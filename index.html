@@ -724,7 +724,8 @@ load();if(!manual)setTot();render();
       if(blankOn) blank.style.display='block';
       await new Promise(r=>setTimeout(r,80));
       const W=1170, H=Math.ceil(sh.getBoundingClientRect().height);
-      const scale=Math.max(2, Math.min(3, Math.sqrt(12500000/(W*H))));
+      /* 아이패드 Safari 캔버스 한도(한 변 4000px)를 넘지 않게 배율을 제한 */
+      const scale=Math.max(1.6, Math.min(3, 4000/H, Math.sqrt(12000000/(W*H))));
       /* width/height를 지정하지 않고 캡처본의 실제 크기를 그대로 쓴다(아래 서명칸이 잘리지 않도록) */
       const canvas=await html2canvas(sh,{
         backgroundColor:'#ffffff', scale:scale,
