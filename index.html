@@ -87,7 +87,7 @@ nav{display:flex;flex-wrap:wrap;gap:6px}
  body{background:#fff}
  .pane{display:none!important;padding:0}
  #p0{display:block!important}
- html,body{width:190mm!important;height:220mm!important;max-height:220mm!important;overflow:hidden!important;margin:0!important;padding:0!important}#p0,.pane{width:190mm!important;height:220mm!important;max-height:220mm!important;overflow:hidden!important;padding:0!important;margin:0!important}.sheet{position:fixed;top:8mm;left:calc(8mm + var(--sheetLeft,54px));padding:0!important;margin:0!important;transform:scale(var(--ps,.52));transform-origin:top left;width:1170px;break-inside:avoid;page-break-inside:avoid;break-after:avoid;page-break-after:avoid}
+ html,body{width:190mm!important;height:220mm!important;max-height:220mm!important;overflow:hidden!important;margin:0!important;padding:0!important}#p0,.pane{width:190mm!important;height:220mm!important;max-height:220mm!important;overflow:hidden!important;padding:0!important;margin:0!important}.sheet{position:fixed;top:10mm;left:calc(10mm + var(--sheetLeft,54px));padding:0!important;margin:0!important;transform:scale(var(--ps,.52));transform-origin:top left;width:1170px;break-inside:avoid;page-break-inside:avoid;break-after:avoid;page-break-after:avoid}
  #p0,#p0 .sheet,#p0 .sheet>*:last-child{break-inside:avoid!important;page-break-inside:avoid!important;break-after:avoid!important;page-break-after:avoid!important}
  /* 2026-12-06: 여백을 @page에서 0으로 없애 인쇄 시 브라우저가 넣는 머리글/바닥글(하단 URL)이 찍히지 않게 하고,
     같은 여백은 .sheet 위치(top/left 8mm)로 옮겨 화면·인쇄 배치를 그대로 유지한다. */
@@ -738,7 +738,7 @@ load();if(!manual)setTot();render();
       const cw=canvas.width||W, ch=canvas.height||H;
       let iw=maxW, ih=iw*ch/cw;
       if(ih>maxH){ ih=maxH; iw=ih*cw/ch; }
-      pdf.addImage(canvas.toDataURL('image/jpeg',0.92),'JPEG',(210-iw)/2,8,iw,ih,undefined,'FAST');
+      pdf.addImage(canvas.toDataURL('image/jpeg',0.92),'JPEG',(210-iw)/2,10,iw,ih,undefined,'FAST');
       const d=new Date(), p2=n=>String(n).padStart(2,'0');
       pdf.save('통합주문서_'+d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'.pdf');
     }catch(e){
