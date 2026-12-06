@@ -99,6 +99,7 @@ nav{display:flex;flex-wrap:wrap;gap:6px}
 
 /* ===== H.point · 상품권 계산 (주문서 합계 아래) ===== */
 #hpWrap{width:1170px}
+#hpBlank{display:none}
 .hpctl{width:1170px;box-sizing:border-box;padding:8px 8px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:#f4faf7;border:1px solid #c9c9c9;border-left:none;border-right:none;margin-top:-1px}
 .hpctl label{display:inline-flex;align-items:center;gap:6px;font-weight:700;cursor:pointer;white-space:nowrap}
 #p0 .hpctl input[type=text]{width:110px;border:1px solid #bbb;background:#fff;border-radius:4px;padding:5px 6px}
@@ -124,8 +125,9 @@ nav{display:flex;flex-wrap:wrap;gap:6px}
 @media print{
  html,body{height:220mm!important;max-height:220mm!important;overflow:hidden!important}
  #p0,.pane{height:220mm!important;max-height:220mm!important;overflow:hidden!important}
- .hpctl,.hpwn,.hpscr,.hpctl label:has(#hpDept),.hpctl label:has(#hpEmp),.hpctl label:has(#hpT7){display:none!important}
- #hpWrap.empty{display:none!important}
+ .hpctl,.hpwn,.hpscr{display:none!important}
+ /* 계산 결과가 아직 없을 때는 표 머리글만 빈 양식으로 인쇄 */
+ #hpWrap.empty #hpBlank{display:block}
  .hpcap,#p0 .hps tr.cash th,#p0 .hps tr.cash td,#p0 .hpt th,#p0 .hps th,.band.band-deliv{-webkit-print-color-adjust:exact;print-color-adjust:exact}
  .band.band-deliv{background:#d9d9d9!important;color:#000!important;border-color:#c9c9c9!important}
 }
@@ -247,6 +249,9 @@ nav{display:flex;flex-wrap:wrap;gap:6px}
   </div>
   <div class="hpwn" id="hpWn"></div>
   <div id="hpOut"></div>
+  <div id="hpBlank">
+    <div class="hpbox"><table class="hpt"><colgroup><col style="width:140px"><col style="width:120px"><col style="width:130px"><col style="width:130px"><col style="width:120px"><col style="width:120px"></colgroup><tr><th>영수증</th><th>결제금액</th><th>포인트 사용</th><th>카드 결제</th><th>사은적립</th><th>보유 포인트</th></tr></table><table class="hps"><colgroup><col style="width:190px"><col style="width:220px"></colgroup><tr><th>총 사은적립 포인트</th><td></td></tr><tr><th>즉시 사용한 포인트 합계</th><td></td></tr><tr><th>사용 후 남은 포인트</th><td></td></tr><tr><th>카드 결제 금액<br><small>(상품권 구매 금액)</small></th><td></td></tr></table></div>
+  </div>
 </div>
   <table class="bottom2 sign">
     <colgroup><col style="width:760px"><col style="width:190px"><col style="width:220px"></colgroup>
@@ -383,6 +388,7 @@ function totals(){
   const sub = Math.max(0, n + getCoupon());
   const set=(id,v)=>{ const e=document.getElementById(id); if(e) e.textContent=v; };
   set('sList',won(l)); set('sDisc',won(sub)); set('sShip', s? won(s) : ''); set('sTotal',won(sub+s));
+  if(typeof schedulePrintScale==='function') schedulePrintScale(); // 품목·합계가 바뀌면 H.point 포함 인쇄 배율 다시 계산
 }
 document.getElementById('cCoupon').addEventListener('change', totals);
 
@@ -393,22 +399,31 @@ const today = new Date(); today.setMinutes(today.getMinutes()-today.getTimezoneO
 document.getElementById('cDate').value = today.toISOString().slice(0,10);
 document.querySelectorAll('input.excl').forEach(cb=>cb.addEventListener('change',()=>{ if(cb.checked) document.querySelectorAll('input.excl[data-group="'+cb.dataset.group+'"]').forEach(o=>{ if(o!==cb) o.checked=false; }); }));
 let _ph=[], _fit=[];
+/* 인쇄 한 장 상한: A4 세로 220mm(96dpi = 831.5px) — 아이패드 Safari 기본 여백에서도 1페이지 */
+const PRINT_LIMIT = 831.5, PRINT_SCALE = 0.61;
+/* 실제 인쇄에 찍히는 .sheet 내용 높이(px). 화면 전용 영역(.hpctl·.hpwn)은 빼고,
+   계산 결과가 없는 빈 양식이면 H.point 표 머리글 높이를 더한다(H.point 표는 항상 함께 인쇄). */
+function printContentHeight(){
+  const sh = document.querySelector('#p0 .sheet'), hw = document.getElementById('hpWrap');
+  if(!sh || !hw) return 1;
+  const wasCap = sh.classList.contains('capturing');
+  if(!wasCap) sh.classList.add('capturing');
+  const bl = document.getElementById('hpBlank');
+  let blankH = 0;
+  if(bl && hw.classList.contains('empty')){ bl.style.display = 'block'; blankH = bl.offsetHeight; bl.style.display = ''; }
+  const shH = sh.offsetHeight;
+  if(!wasCap) sh.classList.remove('capturing');
+  const ctl = document.querySelector('#hpWrap .hpctl'), wn = document.getElementById('hpWn');
+  return Math.max(shH - (ctl ? ctl.offsetHeight : 0) - (wn ? wn.offsetHeight : 0) + (hw.classList.contains('empty') ? blankH : 0), 1);
+}
 window.addEventListener('beforeprint',()=>{
   const sh = document.querySelector('#p0 .sheet');
   sh.classList.add('capturing');
-  // 화면 전용 영역(상품권 계산 옵션/안내문)과 여백을 빼고 실제 인쇄 높이를 계산
-  // 아이패드 Safari 기본 인쇄 여백(상하 약 15~20mm)에서도 반드시 1페이지: 세로 220mm(96dpi = 831.5px)까지만 사용
-  const SCALE = 0.61, LIMIT = 831.5;
-  const hw = document.getElementById('hpWrap');
-  const measure = () => {
-    let h = sh.offsetHeight - 48;
-    if(hw.classList.contains('empty')) h -= hw.offsetHeight;
-    else h -= document.querySelector('.hpctl').offsetHeight + document.getElementById('hpWn').offsetHeight;
-    return Math.max(h, 1);
-  };
+  // 화면 전용 영역(상품권 계산 옵션/안내문)을 빼고 실제 인쇄 높이로 배율 계산
+  const measure = printContentHeight;
   // 내용이 A4보다 짧으면 남는 높이만큼 행 높이를 늘려 한 페이지를 채움
   _fit.forEach(c=>c.style.removeProperty('height')); _fit = []; sh.style.transform = '';
-  const target = LIMIT / SCALE;
+  const target = PRINT_LIMIT / PRINT_SCALE;
   if(measure() < target - 6){
     const rows = [...document.querySelectorAll('#p0 .info tr, #p0 .items tbody tr, #p0 .bottom tr.r1, #hpOut tr')];
     const base = rows.map(tr=>tr.getBoundingClientRect().height);
@@ -420,7 +435,7 @@ window.addEventListener('beforeprint',()=>{
       rows.forEach((tr,i)=>[...tr.children].forEach(c=>{ c.style.height = (base[i]+ex)+'px'; if(_fit.indexOf(c)<0) _fit.push(c); }));
     }
   }
-  const ps = Math.min(SCALE, LIMIT/measure());
+  const ps = Math.min(PRINT_SCALE, (PRINT_LIMIT - 4)/measure());
   sh.style.setProperty('--ps', ps.toFixed(4));
   sh.style.setProperty('--sheetLeft', Math.max(0, (718.1 - 1170*ps)/2).toFixed(1) + 'px');
   markEmpty();
@@ -438,17 +453,14 @@ window.addEventListener('afterprint',()=>{
 });
 // 인쇄 배율 미리 계산: beforeprint가 오지 않는 환경(iPad Safari 공유 → 인쇄 등)에서도 1페이지 배율이 적용되도록
 function primePrintScale(){
-  const sh=document.querySelector('#p0 .sheet'), hw=document.getElementById('hpWrap');
-  if(!sh||!hw) return;
-  sh.classList.add('capturing');
-  let h=sh.offsetHeight-48;
-  if(hw.classList.contains('empty')) h-=hw.offsetHeight;
-  else { const c=document.querySelector('.hpctl'), w=document.getElementById('hpWn'); h-=(c?c.offsetHeight:0)+(w?w.offsetHeight:0); }
-  sh.classList.remove('capturing');
-  const ps=Math.min(0.61, 831.5/Math.max(h,1));
+  const sh=document.querySelector('#p0 .sheet');
+  if(!sh) return;
+  const ps=Math.min(PRINT_SCALE, (PRINT_LIMIT-4)/printContentHeight());
   sh.style.setProperty('--ps', ps.toFixed(4));
   sh.style.setProperty('--sheetLeft', Math.max(0,(718.1-1170*ps)/2).toFixed(1)+'px');
 }
+let _psTimer=null;
+function schedulePrintScale(){ clearTimeout(_psTimer); _psTimer=setTimeout(primePrintScale, 60); }
 primePrintScale();
 window.addEventListener('load', primePrintScale);
 setTimeout(primePrintScale, 400);
@@ -581,7 +593,7 @@ function render(){
   const wrap=$("hpWrap"),out=$("hpOut"),wn=$("hpWn"),pl=$("hpPlans");
   $("hpSrc").textContent=manual?"직접 입력 중 (주문서 합계 "+won(OT)+")":"주문서 합계와 자동 연동";
   $("hpM1").classList.toggle("on",mode==="all");$("hpM2").classList.toggle("on",mode==="keep");
-  const fail=msg=>{wrap.classList.add("empty");out.innerHTML="";pl.innerHTML="";wn.textContent=msg};
+  const fail=msg=>{wrap.classList.add("empty");out.innerHTML="";pl.innerHTML="";wn.textContent=msg; if(typeof schedulePrintScale==='function') schedulePrintScale();};
   if(!T)return fail("주문서에 품목을 입력하면 합계가 자동으로 들어옵니다.");
   if(T%100)return fail("계산 기준 금액이 100원 단위가 아닙니다. 영수증 표시가에 맞춰 100원 단위로 고쳐 주세요.");
   const rate=(+$("hpRate").value+($("hpDept").checked?2:0))/100,m=$("hpEmp").checked?0.9:1,em=m<1;
@@ -613,6 +625,7 @@ function render(){
   const P=plans[plan],r=P.r;
   pl.innerHTML=plans.length>1?plans.map((p,i)=>`<button type="button" data-i="${i}" class="${i===plan?"on":""}">${p.short}</button>`).join(""):"";
   wn.textContent=warn;wrap.classList.remove("empty");
+  if(typeof schedulePrintScale==='function') schedulePrintScale();
   const rows=r.steps.map((s,k)=>`<tr><td>${k+1}. ${s.tier?tl(s.tier):"잔액"}</td><td>${won(s.d)}</td>${em?`<td>${won(s.a)}</td>`:""}<td>${s.u?won(s.u):"-"}</td><td>${won(s.c)}</td><td>${s.e?won(s.e):"-"}</td><td>${won(s.bal)}</td></tr>`).join("");
   const cw=em?[120,110,110,110,110,100,100]:[140,120,130,130,120,120];
   const cash=fOk?Math.round(r.C*(100-f)/100+1e-9):0;
