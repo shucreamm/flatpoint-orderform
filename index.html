@@ -133,11 +133,17 @@ nav{display:flex;flex-wrap:wrap;gap:6px}
 .b-right .sum{font-size:calc(15px + 2pt)}
 #p0 .b-right tr.total th,#p0 .b-right tr.total td{font-size:calc(17px + 2pt)}
 @media screen and (hover:none) and (pointer:coarse){#p0 input,#p0 select,#p0 textarea{font-size:calc(16px + 2pt)}#p0 .items input,#p0 .items select{font-size:calc(18px + 2pt)}}
-@media print{.sheet{transform:scale(.55)}.items td{padding:1px 4px}#p0 .items select{padding:2px 2px}}
+@media print{#hpWrap.empty,#hpWrap.no-print{display:block!important;height:0!important;overflow:hidden!important;margin:0!important;padding:0!important;border:0!important}.sheet{position:fixed;left:0;right:0;width:auto!important;height:1000px!important;display:flex;flex-direction:column;align-items:center;background:transparent!important;zoom:1!important;transform:scale(.6);transform-origin:top center}.sheet>.bottom2{position:relative;z-index:2}.items td{padding:1px 4px}#p0 .items select{padding:2px 2px}}
+/* 화면 확대·축소 바 */
+#zoomBar{position:fixed;right:12px;bottom:12px;display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #bbb;border-radius:10px;padding:7px 9px;box-shadow:0 2px 10px #0002;z-index:30;font-size:13px}
+#zoomBar button{font:inherit;min-width:38px;padding:6px 9px;border:1px solid #bbb;background:#fafafa;border-radius:6px;cursor:pointer}
+#zoomBar button:active{background:#e9e9e9}
+#zoomBar #zoomVal{min-width:46px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+@media print{#zoomBar{display:none!important}}
 </style></head><body>
 <header><h1>통합주문서_픽ST단종_261118_쿠폰추가</h1><nav><button class="tab on" data-i="0">통합주문서메인</button><button class="tab" data-i="1">컬러명(소파,소가구,아동가구)</button><button class="tab" data-i="2">컬러명(테이블,체어,벤치)</button><button class="tab" data-i="3">카테고리_택배</button><button class="tab" data-i="4">카테고리_직배</button><button class="tab" data-i="5">마스터DB</button></nav></header>
 <section class="pane on" id="p0">
-<div class="toolbar"><button type="button" id="btnPrint">인쇄 / PDF 저장</button><button type="button" id="btnReset">전체 초기화</button></div>
+<div class="toolbar"><button type="button" id="btnPrint">인쇄 / PDF 저장</button><button type="button" id="btnReset">전체 초기화</button></div><div id="zoomBar"><button type="button" id="zoomOut" aria-label="축소">−</button><span id="zoomVal">100%</span><button type="button" id="zoomIn" aria-label="확대">+</button><button type="button" id="zoomFit">화면 맞춤</button></div>
 <div class="sheet">
   <div class="top">
     <img src="data:image/png;base64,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" alt="flat point" class="logo">
@@ -387,6 +393,38 @@ window.addEventListener('afterprint',()=>{
   document.querySelectorAll('#p0 .blank').forEach(x=>x.classList.remove('blank'));
   document.querySelectorAll('#p0 [data-ph]').forEach(x=>{ x.setAttribute('placeholder',x.dataset.ph); delete x.dataset.ph; });
 });
+/* 화면 확대·축소: 아이패드에서 주문서 전체가 한 화면에 들어오도록 0.3까지 축소 허용 */
+(function(){
+  const sh = document.querySelector("#p0 .sheet");
+  const pane = document.getElementById("p0");
+  const valEl = document.getElementById("zoomVal");
+  const MINZ = 0.3, MAXZ = 2, STEP = 0.1;
+  let z = 1;
+  const clamp = v => Math.min(MAXZ, Math.max(MINZ, Math.round(v*100)/100));
+  function apply(){
+    sh.style.zoom = z;
+    valEl.textContent = Math.round(z*100) + "%";
+    try{ localStorage.setItem("fp_zoom", z); }catch(e){}
+  }
+  function setZ(v){ z = clamp(v); apply(); }
+  function fit(){
+    const prev = sh.style.zoom;
+    sh.style.zoom = 1;
+    const w = sh.scrollWidth || sh.offsetWidth;
+    const h = sh.scrollHeight || sh.offsetHeight;
+    const availW = (pane.clientWidth || window.innerWidth) - 20;
+    const availH = (pane.clientHeight || window.innerHeight) - 20;
+    sh.style.zoom = prev;
+    let f = Math.min(availW / Math.max(w,1), availH / Math.max(h,1));
+    setZ(f);
+  }
+  try{ const saved = parseFloat(localStorage.getItem("fp_zoom")); if(saved && saved >= MINZ && saved <= MAXZ) z = saved; }catch(e){}
+  apply();
+  document.getElementById("zoomOut").addEventListener("click", ()=>setZ(z - STEP));
+  document.getElementById("zoomIn").addEventListener("click", ()=>setZ(z + STEP));
+  document.getElementById("zoomFit").addEventListener("click", fit);
+  window.addEventListener("resize", ()=>{ if(z < 1) fit(); });
+})();
 document.getElementById('btnPrint').onclick = ()=>window.print();
 document.getElementById('btnReset').onclick = ()=>{
   document.querySelectorAll('.items tbody tr').forEach(tr=>tr._reset());
