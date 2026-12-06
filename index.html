@@ -31,8 +31,8 @@ nav{display:flex;flex-wrap:wrap;gap:6px}
 #p0 textarea{resize:vertical}
 #p0 input:focus,#p0 textarea:focus,#p0 select:focus{outline:2px solid #4a7dff55}
 .band{background:#d9d9d9;text-align:center;font-weight:700;padding:8px;border:1px solid #999;margin-top:-1px;width:1170px;box-sizing:border-box}
-/* 2026-12-06: 직접 배송 · 택배 배송 구분 띠를 진회색 배색(흰 글자)으로 */
-.band.band-deliv{background:#555!important;color:#fff!important;border-color:#444;letter-spacing:.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+/* 2026-12-06: 직접 배송 · 택배 배송 구분 띠를 회색 배색(검정 글자)으로 */
+.band.band-deliv{background:#d9d9d9!important;color:#000!important;border-color:#c9c9c9;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .items{width:1530px;margin-top:-1px}
 .items thead th{text-align:center!important;height:34px}
 .items td{height:34px}
@@ -126,7 +126,7 @@ nav{display:flex;flex-wrap:wrap;gap:6px}
  .hpctl,.hpwn,.hpscr,.hpctl label:has(#hpDept),.hpctl label:has(#hpEmp),.hpctl label:has(#hpT7){display:none!important}
  #hpWrap.empty{display:none!important}
  .hpcap,#p0 .hps tr.cash th,#p0 .hps tr.cash td,#p0 .hpt th,#p0 .hps th,.band.band-deliv{-webkit-print-color-adjust:exact;print-color-adjust:exact}
- .band.band-deliv{background:#555!important;color:#fff!important;border-color:#444!important}
+ .band.band-deliv{background:#d9d9d9!important;color:#000!important;border-color:#c9c9c9!important}
 }
 /* ===== 출력용: 기입 칸 가운데 정렬 + 글자 2pt 확대 ===== */
 #p0 .sheet.capturing{font-size:calc(13px + 2pt)}
