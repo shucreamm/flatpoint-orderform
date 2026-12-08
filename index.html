@@ -198,29 +198,11 @@ nav{display:flex;flex-wrap:wrap;gap:6px}
  /* 성함·전화·주소 등 기본 정보 기입 칸은 왼쪽 정렬로 인쇄 */
  #p0 .info td input:not([type=date]):not([type=checkbox]):not([type=radio]),#p0 .info td textarea{text-align:left!important;text-align-last:left!important}
 }
-/* ===== 2026-12-08 (4차): [인쇄 / PDF 저장]도 PDF 저장과 같은 캡처 그림을 인쇄한다 =====
-   아이패드 Safari는 window.print()에서 transform·zoom으로 줄인 주문서를 계속 오른쪽으로 밀거나
-   2페이지로 넘긴다. 그래서 인쇄도 html2canvas로 뜬 그림 한 장을 A4 정중앙에 놓고 찍는다.
-   화면에서는 인쇄용 그림을 화면 밖에 두어(레이아웃에 영향 없음) 미리 그려 두고,
-   body.snap-printing일 때만 인쇄 페이지에 보이게 한다. */
-#printSnapWrap{position:fixed;left:-10000px;top:0;width:210mm;margin:0;padding:0;opacity:0;pointer-events:none;z-index:-1}
-#printSnapWrap img{display:block;margin:0 auto}
-#printHint{color:#0f5e4a;font-weight:700}
-@media print{
- /* 캡처 인쇄가 아닐 때(사파리 공유 → 인쇄)는 아래 #p0 폴백 레이아웃을 그대로 쓴다 */
- #printSnapWrap{display:none!important}
- html.snap-printing,html.snap-printing body{width:210mm!important;height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;margin:0!important;padding:0!important;background:#fff!important}
- html.snap-printing header,html.snap-printing .pane,html.snap-printing #p0,html.snap-printing #nl-badge-frame,html.snap-printing iframe{display:none!important}
- html.snap-printing #printSnapWrap{display:block!important;position:static!important;left:auto!important;top:auto!important;opacity:1!important;width:210mm!important;box-sizing:border-box!important;margin:0!important;padding:10mm 0 0 0!important;text-align:center!important;z-index:auto!important;page-break-inside:avoid!important;break-inside:avoid!important;page-break-after:avoid!important;break-after:avoid!important}
- html.snap-printing #printSnapImg{display:block!important;margin:0 auto!important;max-width:none!important;max-height:none!important;page-break-inside:avoid!important;break-inside:avoid!important}
-}
 </style></head><body>
-<div id="printSnapWrap"><img id="printSnapImg" alt="주문서"></div>
 <header><h1>통합주문서_픽ST단종_261118_쿠폰추가</h1><nav><button class="tab on" data-i="0">통합주문서메인</button><button class="tab" data-i="1">컬러명(소파,소가구,아동가구)</button><button class="tab" data-i="2">컬러명(테이블,체어,벤치)</button><button class="tab" data-i="3">카테고리_택배</button><button class="tab" data-i="4">카테고리_직배</button><button class="tab" data-i="5">마스터DB</button></nav></header>
 <section class="pane on" id="p0">
 <div class="toolbar"><button type="button" id="btnPrint">인쇄 / PDF 저장</button><button type="button" id="btnPdf">PDF 저장 (주소 없이)</button><button type="button" id="btnReset">전체 초기화</button></div>
-<div class="pdfhint">※ <b>인쇄 / PDF 저장</b>은 화면의 주문서를 <b>PDF 저장 (주소 없이)</b>와 똑같이 캡처해 A4 한 장으로 인쇄합니다. 인쇄물에 주소(URL)가 찍히지 않습니다.</div>
-<div class="pdfhint" id="printHint" style="display:none"></div>
+<div class="pdfhint">※ <b>인쇄 / PDF 저장</b>을 누르면 <b>PDF 저장 (주소 없이)</b>와 똑같은 PDF가 새 창에 열립니다. 그 화면에서 인쇄하거나 저장하면 됩니다(주소(URL)가 찍히지 않습니다).</div>
 <div class="sheet">
   <div class="top">
     <img src="data:image/png;base64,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" alt="flat point" class="logo">
@@ -465,8 +447,6 @@ function printContentHeight(){
   return Math.max(shH - (ctl ? ctl.offsetHeight : 0) - (wn ? wn.offsetHeight : 0) + (hw.classList.contains('empty') ? blankH : 0), 1);
 }
 window.addEventListener('beforeprint',()=>{
-  /* 캡처 그림 인쇄(2026-12-08 4차)에서는 #p0이 숨겨지고 그림만 찍히므로 배율·행높이 보정을 하지 않는다 */
-  if(document.documentElement.classList.contains('snap-printing')) return;
   const sh = document.querySelector('#p0 .sheet');
   sh.classList.add('capturing');
   // 화면 전용 영역(상품권 계산 옵션/안내문)을 빼고 실제 인쇄 높이로 배율 계산
@@ -499,7 +479,6 @@ window.addEventListener('afterprint',()=>{
   document.querySelector('#p0 .sheet').classList.remove('capturing');
   document.querySelectorAll('#p0 .blank').forEach(x=>x.classList.remove('blank'));
   document.querySelectorAll('#p0 [data-ph]').forEach(x=>{ x.setAttribute('placeholder',x.dataset.ph); delete x.dataset.ph; });
-  primePrintScale();  /* 캡처 인쇄(beforeprint 생략) 뒤에도 폴백 인쇄 배율이 유지되도록 */
 });
 // 인쇄 배율 미리 계산: beforeprint가 오지 않는 환경(iPad Safari 공유 → 인쇄 등)에서도 1페이지 배율이 적용되도록
 function primePrintScale(){
@@ -705,18 +684,15 @@ load();if(!manual)setTot();render();
 <script defer src="lib/jspdf.umd.min.js"></script>
 <script>
 /* 2026-12-06: 주소(URL) 없는 PDF 저장.
-   2026-12-08 (4차): [인쇄 / PDF 저장]도 PDF 저장과 똑같은 캡처 그림을 인쇄한다.
-   브라우저 인쇄(공유 → 인쇄)는 아이패드 Safari에서 미리보기 하단에 주소를 찍고,
-   transform·zoom으로 줄인 주문서를 계속 오른쪽으로 밀거나 2페이지로 넘긴다.
-   그래서 인쇄도 화면 주문서를 html2canvas로 한 장 캡처해 A4 한 장 정중앙에 놓고 찍는다. */
+   2026-12-08: [인쇄 / PDF 저장]도 PDF 저장 (주소 없이)와 똑같은 PDF를 새 창에 그대로 연다.
+   두 버튼 모두 buildCleanPdf()가 만든 같은 PDF를 쓰므로 결과가 같다.
+   인쇄용 @media print 정렬·배율은 더 두지 않는다(그런 설정을 덧붙이지 말라는 요청). */
 (function(){
   function libsReady(){ return !!(window.html2canvas && window.jspdf && window.jspdf.jsPDF); }
   const btnPdf=document.getElementById('btnPdf');
   const btnPrint=document.getElementById('btnPrint');
-  const printImg=document.getElementById('printSnapImg');
-  const printHint=document.getElementById('printHint');
   const p0el=document.getElementById('p0');
-  let pdfBusy=false, printBusy=false;
+  let busy=false;
 
   /* 캡처본에서는 입력칸을 값이 찍힌 글자 상자로 바꿔, select·date 등이 빈칸으로 나오지 않게 한다 */
   function swapFields(doc){
@@ -751,9 +727,8 @@ load();if(!manual)setTot();render();
     });
   }
 
-  /* 화면 주문서를 PDF·인쇄가 함께 쓰는 캔버스로 만든다.
-     화면 요소는 건드리지 않는다 — 출력용 클래스(capturing·pdfcap)는 html2canvas가 만든
-     복제본에만 붙이므로 화면이 깜빡이지 않고 입력 포커스도 그대로 유지된다. */
+  /* 화면 주문서를 PDF로 뜨는 캔버스. 화면 요소는 건드리지 않는다 — 출력용 클래스(capturing·pdfcap)는
+     html2canvas가 만든 복제본에만 붙으므로 화면이 깜빡이지 않고 입력 포커스도 그대로 유지된다. */
   async function captureSheetCanvas(){
     if(!libsReady()) return null;
     const sh=document.querySelector('#p0 .sheet');
@@ -789,143 +764,169 @@ load();if(!manual)setTot();render();
     return {w:w, h:h};
   }
 
+  /* 두 버튼이 함께 쓰는 PDF — 저장도 인쇄도 여기서 만든 것만 쓴다 */
+  async function buildCleanPdf(){
+    const canvas=await captureSheetCanvas();
+    if(!canvas) throw new Error('capture failed');
+    const {jsPDF}=window.jspdf;
+    const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});
+    const g=mmSize(canvas.width, canvas.height);
+    pdf.addImage(canvas.toDataURL('image/jpeg',0.92),'JPEG',(210-g.w)/2,10,g.w,g.h,undefined,'FAST');
+    return pdf;
+  }
+  function pdfName(){
+    const d=new Date(), p2=n=>String(n).padStart(2,'0');
+    return '통합주문서_'+d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'.pdf';
+  }
+
   /* ===== PDF 저장 (주소 없이) ===== */
   async function saveCleanPdf(){
-    if(pdfBusy) return;
+    if(busy) return;
     if(!libsReady()){ alert('PDF 도구를 아직 불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요.'); return; }
     if(!document.querySelector('#p0 .sheet')) return;
-    pdfBusy=true;
+    busy=true;
     const label=btnPdf.textContent;
     btnPdf.textContent='PDF 만드는 중…'; btnPdf.disabled=true;
     try{
       if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
-      const canvas=await captureSheetCanvas();
-      if(!canvas) throw new Error('capture failed');
-      const {jsPDF}=window.jspdf;
-      const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});
-      const g=mmSize(canvas.width, canvas.height);
-      pdf.addImage(canvas.toDataURL('image/jpeg',0.92),'JPEG',(210-g.w)/2,10,g.w,g.h,undefined,'FAST');
-      const d=new Date(), p2=n=>String(n).padStart(2,'0');
-      pdf.save('통합주문서_'+d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'.pdf');
+      const pdf=await buildCleanPdf();
+      pdf.save(pdfName());
     }catch(e){
       console.error(e);
-      alert('PDF 저장에 실패했습니다. [인쇄 / PDF 저장] 버튼으로 다시 시도해 주세요.');
+      alert('PDF 저장에 실패했습니다. 잠시 뒤 다시 시도해 주세요.');
     }finally{
-      btnPdf.textContent=label; btnPdf.disabled=false; pdfBusy=false;
+      btnPdf.textContent=label; btnPdf.disabled=false; busy=false;
     }
   }
   window.saveCleanPdf=saveCleanPdf;
 
-  /* ===== 인쇄용 캡처본 미리 준비 =====
-     아이패드 Safari는 사용자가 누른 동작에서 곧바로 부른 window.print()만 받아 준다.
-     그래서 주문서가 바뀔 때마다 조용히 캡처본을 만들어 두고, 버튼을 누르면
-     이미 준비된 그림으로 곧바로 인쇄한다(그래서 첫 번째 누름에도 인쇄창이 열린다). */
-  const snap={url:'',fresh:false,ver:0,timer:0};
-  let snapJob=null;
+  /* ===== 인쇄 / PDF 저장 =====
+     PDF 저장과 똑같은 PDF를 blob 주소로 만들어 새 창에서 연다. 아이패드 Safari의 PDF 뷰어가
+     그대로 열리므로 그 화면에서 인쇄·공유를 누르면 된다. 주문서가 바뀔 때마다 조용히 미리
+     만들어 두고, 버튼을 누르면 클릭 안에서 곧바로 연다(팝업 차단을 피하려면 클릭 안에서 열어야 한다). */
+  const cached={url:'',fresh:false,ver:0,timer:0,sig:''};
+  let cacheJob=null;
+  const oldUrls=[];
 
-  function buildSnap(){
-    if(snapJob) return snapJob;
-    const v=snap.ver;
-    snapJob=(async()=>{
+  /* 지금 화면에 적힌 내용의 지문. 내용이 그대로면(입력칸에서 손을 뗀 change 같은)
+     앞서 만든 PDF를 그대로 써도 되므로, 내용이 바뀌었는지는 이 지문으로 판단한다. */
+  function sheetSignature(){
+    const parts=[];
+    document.querySelectorAll('#p0 .sheet input,#p0 .sheet select,#p0 .sheet textarea,#hpWrap input,#hpWrap select,#hpWrap textarea').forEach((el,i)=>{
+      const v=(el.type==='checkbox'||el.type==='radio') ? (el.checked?'1':'0') : String(el.value||'');
+      parts.push(i+':'+v);
+    });
+    return parts.join('\u0001');
+  }
+  function cacheValid(){
+    if(!cached.url) return false;
+    if(cached.fresh) return true;
+    return !!cached.sig && cached.sig===sheetSignature();
+  }
+
+  function rememberUrl(url){
+    if(cached.url && cached.url!==url) oldUrls.push({url:cached.url,at:Date.now()});
+    cached.url=url;
+    /* 5분 지난 blob 주소만 정리한다(그 사이 열어 둔 PDF 화면은 이미 문서를 들고 있다) */
+    const now=Date.now();
+    while(oldUrls.length && now-oldUrls[0].at>300000){ try{ URL.revokeObjectURL(oldUrls.shift().url); }catch(e){} }
+  }
+
+  function buildCachedPdf(){
+    if(cacheJob) return cacheJob;
+    const v=cached.ver;
+    cacheJob=(async()=>{
       try{
         if(!libsReady()) return false;
         if(document.visibilityState==='hidden') return false;
-        const canvas=await captureSheetCanvas();
-        if(!canvas) return false;
-        const g=mmSize(canvas.width, canvas.height);
-        const url=canvas.toDataURL('image/jpeg',0.94);
-        await new Promise((res,rej)=>{
-          printImg.onload=()=>res(); printImg.onerror=()=>rej(new Error('img'));
-          printImg.src=url;
-        });
-        printImg.style.width=g.w.toFixed(2)+'mm';
-        printImg.style.height=g.h.toFixed(2)+'mm';
-        snap.url=url;
-        if(v===snap.ver) snap.fresh=true;
+        const sig=sheetSignature();
+        const pdf=await buildCleanPdf();
+        rememberUrl(URL.createObjectURL(pdf.output('blob')));
+        cached.sig=sig;
+        if(v===cached.ver) cached.fresh=true;
         return true;
       }catch(e){ console.error(e); return false; }
     })().finally(()=>{
-      snapJob=null;
-      if(v!==snap.ver) setTimeout(()=>{ if(!snapJob && !snap.fresh) buildSnap(); }, 250);
+      cacheJob=null;
+      if(v!==cached.ver) setTimeout(()=>{ if(!cacheJob && !cached.fresh) buildCachedPdf(); }, 250);
     });
-    return snapJob;
+    return cacheJob;
   }
 
-  function scheduleSnap(){
-    snap.ver++; snap.fresh=false;
-    clearTimeout(snap.timer);
-    snap.timer=setTimeout(buildSnap, 1400);
+  function scheduleCache(){
+    cached.ver++; cached.fresh=false;
+    clearTimeout(cached.timer);
+    cached.timer=setTimeout(buildCachedPdf, 1200);
   }
 
-  async function ensureSnap(tries){
+  async function ensureCache(tries){
     for(let i=0;i<(tries||2);i++){
-      if(snap.fresh && snap.url) return true;
-      const ok=await buildSnap();
+      if(cacheValid()) return true;
+      const ok=await buildCachedPdf();
       if(!ok) return false;
-      if(snap.fresh && snap.url) return true;
+      if(cacheValid()) return true;
     }
-    return !!(snap.fresh && snap.url);
+    return cacheValid();
   }
 
-  /* ===== 인쇄 ===== */
-  let printing=false, guardTimer=0;
-  function applyPrint(on){
-    document.documentElement.classList.toggle('snap-printing', on);
-    document.body.classList.toggle('snap-printing', on);
-  }
-  function endPrint(){
-    if(!printing) return;
-    printing=false; clearTimeout(guardTimer); applyPrint(false);
-  }
-  function doPrint(){
-    printing=true; applyPrint(true);
-    clearTimeout(guardTimer);
-    guardTimer=setTimeout(endPrint, 120000);
-    window.print();
-  }
-  window.addEventListener('afterprint', endPrint);
+  async function printSamePdf(){
+    if(busy) return;
+    if(!libsReady()){ alert('PDF 도구를 아직 불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요.'); return; }
+    if(!document.querySelector('#p0 .sheet')) return;
 
-  function showHint(){
-    if(!printHint) return;
-    printHint.textContent='인쇄 화면이 열리지 않았다면 버튼을 한 번 더 눌러 주세요. 인쇄할 그림은 이미 준비되어 있습니다.';
-    printHint.style.display='block';
-    clearTimeout(showHint._t);
-    showHint._t=setTimeout(()=>{ if(printHint) printHint.style.display='none'; }, 10000);
-  }
+    /* 1) 지금 내용으로 준비된 PDF가 있으면 클릭 안에서 곧바로 새 창으로 연다(팝업 차단 없음) */
+    if(cacheValid()){
+      const w=window.open(cached.url,'_blank');
+      if(w) return;
+    }
 
-  async function printSheetSnap(){
-    if(printBusy) return;
-    if(!libsReady()){ alert('인쇄 도구를 아직 불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요.'); return; }
-    if(printHint) printHint.style.display='none';
-    if(snap.fresh && snap.url){ doPrint(); return; }
-    printBusy=true;
+    busy=true;
     const label=btnPrint.textContent;
-    btnPrint.textContent='인쇄 준비 중…'; btnPrint.disabled=true;
-    let ok=false;
-    try{ ok=await ensureSnap(2); }
-    finally{ btnPrint.textContent=label; btnPrint.disabled=false; printBusy=false; }
-    if(!ok){ window.print(); return; }   /* 캡처를 못 만들면 예전 인쇄 방식으로 */
-    const t0=Date.now();
-    doPrint();
-    /* 인쇄창이 곧바로 닫힌 것처럼 보이면(= iPad가 사용자 동작 없는 print()를 무시한 경우)
-       준비된 그림이 그대로 남아 있으니 한 번 더 누르라고 알린다. */
-    if(Date.now()-t0 < 150){ endPrint(); showHint(); }
+    btnPrint.textContent='PDF 준비 중…'; btnPrint.disabled=true;
+    let win=null, opened=false;
+    try{
+      if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      /* 2) 아직 준비 전이면 클릭 안에서 빈 창을 먼저 열어 두고, PDF가 만들어지면 그 주소로 보낸다 */
+      win=window.open('','_blank');
+      if(win && !win.closed){
+        try{
+          win.document.write('<!doctype html><title>통합주문서 PDF</title><body style="font:16px -apple-system,system-ui,sans-serif;padding:24px;line-height:1.7">PDF 준비 중…<br>이 화면이 바뀌지 않으면 <b>인쇄 / PDF 저장</b> 버튼을 한 번 더 눌러 주세요.</body>');
+          win.document.close();
+        }catch(e){}
+      }
+      if(await ensureCache(2)){
+        if(win && !win.closed){ try{ win.location.replace(cached.url); opened=true; }catch(e){} }
+        else if(!win && cached.url){ const w2=window.open(cached.url,'_blank'); if(w2) opened=true; }
+      }
+    }catch(e){ console.error(e); }
+    finally{ btnPrint.textContent=label; btnPrint.disabled=false; busy=false; }
+
+    if(opened) return;
+    /* 3) 새 창에 못 띄웠으면(팝업 차단 등) PDF 저장으로 대신한다 */
+    try{
+      if(win && !win.closed){ try{ win.close(); }catch(e){} }
+      const pdf=await buildCleanPdf();
+      pdf.save(pdfName());
+    }catch(e){
+      console.error(e);
+      alert('PDF를 열지 못했습니다. [PDF 저장 (주소 없이)]로 저장한 뒤 인쇄해 주세요.');
+    }
   }
-  window.printSheetSnap=printSheetSnap;
+  window.printSamePdf=printSamePdf;
 
-  /* 주문서가 바뀌면 캡처본을 다시 만든다(입력 중에는 1.4초 쉰 뒤 한 번만) */
-  p0el.addEventListener('input', scheduleSnap, true);
-  p0el.addEventListener('change', scheduleSnap, true);
+  /* 주문서가 바뀌면 PDF를 다시 만들어 둔다(입력 중에는 1.2초 쉰 뒤 한 번만) */
+  p0el.addEventListener('input', scheduleCache, true);
+  p0el.addEventListener('change', scheduleCache, true);
   const hpEl=document.getElementById('hpWrap');
-  if(hpEl) hpEl.addEventListener('click', scheduleSnap, true);
+  if(hpEl) hpEl.addEventListener('click', scheduleCache, true);
   const btnReset=document.getElementById('btnReset');
-  if(btnReset) btnReset.addEventListener('click', ()=>setTimeout(scheduleSnap, 60), true);
+  if(btnReset) btnReset.addEventListener('click', ()=>setTimeout(scheduleCache, 60), true);
 
-  if(btnPrint) btnPrint.onclick=printSheetSnap;   /* 예전 window.print() 핸들러를 대체 */
+  if(btnPrint) btnPrint.onclick=printSamePdf;
   if(btnPdf) btnPdf.onclick=saveCleanPdf;
-  window.addEventListener('load', ()=>{ setTimeout(()=>{ if(!snap.fresh) buildSnap(); }, 1200); });
+  window.addEventListener('load', ()=>{ setTimeout(()=>{ if(!cached.fresh) buildCachedPdf(); }, 1200); });
   document.addEventListener('visibilitychange', ()=>{
-    if(document.visibilityState==='visible' && !snap.fresh && !snapJob) buildSnap();
+    if(document.visibilityState==='visible' && !cached.fresh && !cacheJob) buildCachedPdf();
   });
 })();
 </script></body></html>
