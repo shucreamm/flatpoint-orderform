@@ -918,7 +918,11 @@ load();if(!manual)setTot();render();
   p0el.addEventListener('input', scheduleCache, true);
   p0el.addEventListener('change', scheduleCache, true);
   const hpEl=document.getElementById('hpWrap');
-  if(hpEl) hpEl.addEventListener('click', scheduleCache, true);
+  if(hpEl){
+    hpEl.addEventListener('input', scheduleCache, true);
+    hpEl.addEventListener('change', scheduleCache, true);
+    hpEl.addEventListener('click', scheduleCache, true);
+  }
   const btnReset=document.getElementById('btnReset');
   if(btnReset) btnReset.addEventListener('click', ()=>setTimeout(scheduleCache, 60), true);
 
