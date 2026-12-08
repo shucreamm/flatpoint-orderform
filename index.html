@@ -87,19 +87,18 @@ nav{display:flex;flex-wrap:wrap;gap:6px}
  body{background:#fff}
  .pane{display:none!important;padding:0}
  #p0{display:block!important}
- html,body{width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important;margin:0!important;padding:0!important}
- #p0,.pane{width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important;padding:0!important;margin:0!important}
- /* 위쪽 여백 8mm: .sheet에 걸면 zoom 때문에 같이 줄어들므로 #p0의 padding으로 준다. */
- #p0{padding-top:8mm!important}
- /* 2026-12-08 (2차): 인쇄는 CSS zoom으로 종이 폭 안에 꽉 차게 넣고 margin:auto로 좌우 균형을 맞춘다.
-    zoom은 레이아웃 박스 자체를 1170px*배율로 줄이므로, @page 여백을 0으로 두는 PC 크롬이든
-    자체 인쇄 여백을 넣는 iPad Safari든 인쇄 가능 폭을 넘지 않아 밀리거나 잘리지 않고,
-    margin:auto가 남는 폭을 좌우 반씩 나눠 갖는다(정확히 가운데, 여백이 남으면 균형 있게).
-    position:fixed + transform은 iPad Safari에서 인쇄 영역 기준 중앙이 잡히지 않아 오른쪽으로 치우쳤다. */
- .sheet{position:static!important;top:auto!important;left:auto!important;transform:none!important;padding:0!important;margin:0 auto!important;zoom:var(--ps,.56);width:1170px;break-inside:avoid;page-break-inside:avoid;break-after:avoid;page-break-after:avoid}
+ /* 2026-12-08 (3차): iPad Safari에서 zoom 방식(높이 auto)은 페이지 높이 제한이 풀려 2페이지로 넘어갔다.
+    A4 세로 220mm 상자에 구조적으로 가둬(overflow:hidden) 어떤 엔진에서도 2페이지가 될 수 없게 하고,
+    그 안에서 .sheet를 왼쪽 기준(top:4mm, left:0, origin top left)으로 transform:scale 해 꽉 채운다.
+    left:0이라 iPad Safari가 자체 좌우 여백을 넣어도 왼쪽 기준선부터 들어가 오른쪽으로 밀리지 않고,
+    position:absolute라 .sheet의 원래 높이가 220mm 상자를 밀어내지 못한다. */
+ html,body{width:100%!important;height:220mm!important;max-height:220mm!important;overflow:hidden!important;margin:0!important;padding:0!important}
+ #p0,.pane{width:100%!important;height:220mm!important;max-height:220mm!important;overflow:hidden!important;padding:0!important;margin:0!important}
+ #p0{position:relative!important;padding-top:0!important}
+ .sheet{position:absolute!important;top:4mm!important;left:0!important;transform-origin:top left!important;transform:scale(var(--ps,.57))!important;padding:0!important;margin:0!important;width:1170px;break-inside:avoid;page-break-inside:avoid;break-after:avoid;page-break-after:avoid}
  #p0,#p0 .sheet,#p0 .sheet>*:last-child{break-inside:avoid!important;page-break-inside:avoid!important;break-after:avoid!important;page-break-after:avoid!important}
- /* 2026-12-06: 여백을 @page에서 0으로 없애 인쇄 시 브라우저가 넣는 머리글/바닥글(하단 URL)이 찍히지 않게 하고,
-    세로 여백은 #p0 padding-top(8mm)으로, 가로는 zoom + margin:auto(2026-12-08 2차)로 처리한다. */
+ /* 2026-12-06: 여백을 @page에서 0으로 없애 인쇄 시 브라우저가 넣는 머리글/바닥글(하단 URL)이 찍히지 않게 한다.
+    위쪽 여백은 .sheet의 top:4mm(2026-12-08 3차), 가로는 축소 배율(--ps)로 처리한다. */
  @page{size:A4 portrait;margin:0}
  #p0 select{background:none;border:none;-webkit-appearance:none;appearance:none}
  #p0 textarea{resize:none}
@@ -135,8 +134,7 @@ nav{display:flex;flex-wrap:wrap;gap:6px}
 #p0 .hps small{font-weight:400;color:#666}
 @media screen and (hover:none) and (pointer:coarse){#p0 input,#p0 select,#p0 textarea{font-size:16px}}
 @media print{
- html,body{height:auto!important;max-height:none!important;overflow:visible!important}
- #p0,.pane{height:auto!important;max-height:none!important;overflow:visible!important}
+ /* 1페이지 고정을 위해 위에서 건 220mm 상자 제한을 여기서 풀지 않는다(2026-12-08 3차). */
  .hpctl,.hpwn,.hpscr{display:none!important}
  /* 계산 결과가 아직 없을 때는 표 머리글만 빈 양식으로 인쇄 */
  #hpWrap.empty #hpBlank{display:block}
@@ -419,14 +417,15 @@ const today = new Date(); today.setMinutes(today.getMinutes()-today.getTimezoneO
 document.getElementById('cDate').value = today.toISOString().slice(0,10);
 document.querySelectorAll('input.excl').forEach(cb=>cb.addEventListener('change',()=>{ if(cb.checked) document.querySelectorAll('input.excl[data-group="'+cb.dataset.group+'"]').forEach(o=>{ if(o!==cb) o.checked=false; }); }));
 let _ph=[], _fit=[];
-/* 인쇄 한 장 상한·배율 — 2026-12-08 2차(zoom 방식)
-   .sheet는 width:1170px에 zoom:var(--ps)를 걸어 인쇄한다. zoom은 레이아웃 폭을 1170*ps로 줄여
-   어떤 인쇄 엔진의 여백에서도 종이 폭을 넘지 않게(=치우침·잘림 없음) 하고, A4 한 장을 넘지 않게 한다.
-   PX_MM: CSS px(96dpi) → mm. PRINT_SCALE: 최대 배율(1170*0.56 = 655px ≈ 173mm, A4 210mm와 인쇄 여백 안쪽).
-   PRINT_LIMIT_MM: 인쇄물 전체 세로 상한(mm, 위 8mm 포함). 297mm 안에서 넉넉히 250mm까지만 채운다. */
-const PX_MM = 0.264583, PRINT_TOP_MM = 8, PRINT_LIMIT_MM = 250, PRINT_SCALE = 0.56;
+/* 인쇄 한 장 상한·배율 — 2026-12-08 3차(1페이지 상자 + transform:scale)
+   인쇄용 #p0은 height:220mm/overflow:hidden 상자이고, .sheet는 그 안에서 position:absolute +
+   transform:scale(var(--ps))로 왼쪽 위 기준으로 줄어든다. 따라서 세로 상한은 상자(220mm)에서
+   위쪽 4mm(top)를 뺀 216mm이고, 여기에 1mm 여유를 둔 815px(≈215.6mm)을 실제 인쇄 상한으로 쓴다.
+   PX_MM: CSS px(96dpi) → mm. PRINT_SCALE: 최대 배율(1170*0.57 ≈ 667px ≈ 176mm).
+   PRINT_CAL: 화면 실측 높이 → 실제 인쇄 높이 보정(실측값). */
+const PX_MM = 0.264583, PRINT_TOP_MM = 4, PRINT_LIMIT = 815, PRINT_SCALE = 0.57, PRINT_CAL = 0.883;
 /* 인쇄 높이를 꽉 채우기 위해 행 높이를 늘릴 때의 목표 내용 높이(px) */
-function printTargetPx(){ return (PRINT_LIMIT_MM - PRINT_TOP_MM - 4) / PX_MM / PRINT_SCALE; }
+function printTargetPx(){ return (PRINT_LIMIT - PRINT_TOP_MM / PX_MM - 4) / (PRINT_SCALE * PRINT_CAL); }
 /* 실제 인쇄에 찍히는 .sheet 내용 높이(px). 화면 전용 영역(.hpctl·.hpwn)은 빼고,
    계산 결과가 없는 빈 양식이면 H.point 표 머리글 높이를 더한다(H.point 표는 항상 함께 인쇄). */
 function printContentHeight(){
@@ -461,7 +460,7 @@ window.addEventListener('beforeprint',()=>{
       rows.forEach((tr,i)=>[...tr.children].forEach(c=>{ c.style.height = (base[i]+ex)+'px'; if(_fit.indexOf(c)<0) _fit.push(c); }));
     }
   }
-  const ps = Math.min(PRINT_SCALE, (PRINT_LIMIT_MM - PRINT_TOP_MM) / (measure() * PX_MM));
+  const ps = Math.min(PRINT_SCALE, (PRINT_LIMIT - PRINT_TOP_MM / PX_MM) / (measure() * PRINT_CAL));
   sh.style.setProperty('--ps', ps.toFixed(4));
   markEmpty();
   document.querySelectorAll('#p0 select').forEach(x=>x.classList.toggle('blank',!x.value||x.value==='0'));
@@ -480,7 +479,7 @@ window.addEventListener('afterprint',()=>{
 function primePrintScale(){
   const sh=document.querySelector('#p0 .sheet');
   if(!sh) return;
-  const ps=Math.min(PRINT_SCALE, (PRINT_LIMIT_MM-PRINT_TOP_MM)/(printContentHeight()*PX_MM));
+  const ps=Math.min(PRINT_SCALE, (PRINT_LIMIT - PRINT_TOP_MM/PX_MM)/(printContentHeight()*PRINT_CAL));
   sh.style.setProperty('--ps', ps.toFixed(4));
 }
 function schedulePrintScale(){ clearTimeout(schedulePrintScale._t); schedulePrintScale._t = setTimeout(primePrintScale, 60); }
